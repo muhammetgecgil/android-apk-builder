@@ -1,3 +1,0 @@
-run_id=32274232095
-sha=cd85fa12f632f0210d42bafa2f3cd33c47817207
-artifact=MG-3D-Studio-Pro-v3.1-APK

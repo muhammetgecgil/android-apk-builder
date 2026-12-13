@@ -1,1 +1,0 @@
-# Muhammet Haber release rules
