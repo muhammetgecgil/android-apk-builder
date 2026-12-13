@@ -1,8 +1,7 @@
-# GoldFinder Android v1.0
-Experimental Turkish Android metal-signal monitor. Not a gold identifier.
-- Demo uses synthetic mV values.
-- Phone mode reports magnetic field magnitude in microtesla; cannot detect gold.
-- ESP32 mode polls /sample over local Wi-Fi (5 Hz nominal). Use a protected, conditioned analog output of an external metal detector; do not connect a coil directly to GPIO. Confirm ADC pin and permitted voltage for your board. Add buffering, filtering and protection as needed. No coil driver or validated gold-discrimination algorithm included.
-- Flash firmware/GoldFinderESP32 with Arduino ESP32-S3 board support. Connect Android Wi-Fi to GoldFinder-ESP32 (GoldFinder01); keep connection even without internet. Change password for real use. Default 192.168.4.1. No internet service required. Local HTTP is unencrypted.
-- Zero on target-free ground; adjust threshold; CSV share exports up to ~180k characters as text. Calibration is a relative baseline, not mineral identification.
-- GitHub Actions builds an installable debug-signed APK. This is a prototype, not a tested commercial detector. Ground tests and lawful permissions are required.
+# GoldFinder Pro 2.0
+Untested experimental low-power multi-frequency inductive sensor, not a gold-specific detector.
+Hardware: GPIO5 -- 220 ohm -- A -- 1uF nonpolar film capacitor -- air-core coil -- GND. A -- 4.7k -- B (GPIO4 ADC1 channel 3). B -- 10k -- GND. BAT85 D1 anode GND cathode B; D2 anode B cathode 3V3. USB power, no external voltage. All grounds common. Verify wiring and pin voltages before connection.
+Coil: 100 mm mean diameter, 30 turns 0.4 mm enamel wire, plastic former, about 10 m winding wire plus leads. Estimated inductance roughly 100–200 uH; 1uF gives about 11–16 kHz series resonance. Values depend on winding geometry. Commercial alternative: passive air-core 100–200 uH coil, approximately 80–120 mm diameter, low DC resistance, no active electronics; small power inductors are unsuitable for ground search.
+Firmware Arduino ESP32 3.2.x ESP32S3 Dev Module, LEDC PWM at 7 frequencies, ADC1 DMA nominal 80 kS/s, 2048 valid samples per band. AC RMS ADC counts (not mV), not phase or true impedance; square wave harmonics and ADC aliasing may affect response. No gold classification or validated detection range. 
+Android: connect to GoldFinder-ESP32 / GoldFinder01, retain local Wi-Fi without internet. In app select ESP32 connect, IP 192.168.4.1, 20-frame baseline on target-free ground. Compare seven bands, normalized deviation score, threshold, history, CSV. Demo synthetic.
+Test: first open http://192.168.4.1/sample, expect schema 2, seven freq/rms/clip values, no clipping. Compare repeatability, steel/copper/aluminum/gold at controlled distances. Do not claim gold detection before blind validation. APK signed with ephemeral debug key; uninstall prior build if signature differs (loses local app data). 

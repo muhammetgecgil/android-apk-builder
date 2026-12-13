@@ -1,7 +1,7 @@
-name: GoldFinder Android APK
+name: GoldFinder Pro 2.0 APK
 on:
   push:
-    branches: [goldfinder-android]
+    branches: [goldfinder-pro-v2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,14 +14,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
-      - run: gradle --no-daemon assembleDebug
+      - name: Build standalone Android app
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SDK="${ANDROID_HOME}"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          BT="$SDK/build-tools/35.0.0"
+          JAR="$SDK/platforms/android-35/android.jar"
+          mkdir -p out/classes out/dex
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d out/classes $(find app/src/main/java -name '*.java')
+          "$BT/d8" --lib "$JAR" --min-api 26 --output out/dex $(find out/classes -name '*.class')
+          "$BT/aapt2" link -I "$JAR" --manifest app/src/main/AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 --version-code 3 --version-name 2.0 -o out/unsigned.apk
+          (cd out/dex && zip -q ../unsigned.apk classes.dex)
+          "$BT/zipalign" -f 4 out/unsigned.apk out/aligned.apk
+          keytool -genkeypair -keystore out/debug.jks -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          "$BT/apksigner" sign --ks out/debug.jks --ks-pass pass:android --key-pass pass:android --out out/GoldFinder-Pro-2.0.apk out/aligned.apk
+          "$BT/apksigner" verify --verbose out/GoldFinder-Pro-2.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: GoldFinder-Pro-v1.1-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: GoldFinder-Pro-v2.0-APK
+          path: out/GoldFinder-Pro-2.0.apk
           if-no-files-found: error
