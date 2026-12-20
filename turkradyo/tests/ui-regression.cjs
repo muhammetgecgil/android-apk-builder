@@ -501,3 +501,15 @@ test('Full Android asset bootstrap keeps settings and next controls responsive',
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
+
+test('Istanbul artwork and dock navigation adapt to phone widths', {timeout:30000},async()=>{
+ const page=await fullApp();try{
+  await page.waitForSelector('.wave .sig-dial-art #mgSky',{state:'attached',timeout:7000});
+  for(const width of [320,360,412,480]){
+   await page.setViewportSize({width,height:700});
+   const facts=await page.evaluate(()=>{const art=document.querySelector('.sig-dial-art').getBoundingClientRect(),title=document.querySelector('#now').getBoundingClientRect();
+    return [art.width>innerWidth*.68,art.bottom<=title.top+1,document.documentElement.scrollWidth<=innerWidth,parseFloat(getComputedStyle(document.querySelector('.bottom button')).fontSize)>=9]});
+   assert.deepEqual(facts,[true,true,true,true],String(width));
+  }
+ }finally{await page.close()}
+});

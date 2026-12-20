@@ -293,3 +293,37 @@
 #trSignature body.tr-signature .p292TimePicker svg{width:27px;height:27px;fill:none;stroke:var(--sig-light);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #trSignature body.tr-signature .p292TimePicker #p2AlarmTime{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer}
 #trSignature body.tr-signature .p292TimePicker:focus-within{outline:2px solid var(--sig-light);outline-offset:3px}
+
+/* 2.9.5 — İstanbul */
+#trSignature body.tr-signature.tr-signature{--sig-line:#ffffff18;--sig-muted:#d0d4e2;--sig-border:#ffffff21;background:radial-gradient(ellipse 110% 430px at 50% 0,color-mix(in srgb,var(--sig-accent) 18%,#101421),transparent 97%),linear-gradient(145deg,color-mix(in srgb,var(--sig-panel) 40%,#090d16),#090c13)!important}
+#trSignature body.tr-signature.tr-signature .app{padding:8px clamp(12px,4vw,20px) calc(90px + env(safe-area-inset-bottom))!important}
+#trSignature body.tr-signature.tr-signature .top{margin:0 0 8px!important}
+#trSignature body.tr-signature.tr-signature .top .round{border:0!important;background:transparent!important}
+#trSignature body.tr-signature.tr-signature .hero{background:linear-gradient(165deg,color-mix(in srgb,var(--sig-accent) 11%,#141a29),color-mix(in srgb,var(--sig-secondary) 6%,#101521) 79%)!important;border-radius:26px!important;padding:10px 12px 12px!important;box-shadow:0 9px 28px #0003!important;border:1px solid #ffffff15!important}
+#trSignature body.tr-signature.tr-signature .sig-status{padding:0 3px}
+#trSignature body.tr-signature.tr-signature .live{font-size:10px!important;letter-spacing:.5px!important}
+#trSignature body.tr-signature.tr-signature .wave{height:clamp(104px,33vw,168px)!important;margin:7px 0 12px!important;isolation:isolate}
+#trSignature body.tr-signature.tr-signature .wave:before,#trSignature body.tr-signature.tr-signature .wave .logo{display:none!important}
+#trSignature body.tr-signature.tr-signature .wave .sig-dial-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:17px!important;overflow:hidden!important;z-index:0!important}
+#trSignature body.tr-signature.tr-signature .wave .sig-dial-art svg{display:block!important;height:100%!important;width:100%!important}
+#trSignature body.tr-signature.tr-signature .hero .fav{z-index:8!important;background:#0d1022bb!important;border-radius:50%!important;border:1px solid #ffffff32!important;color:#fff!important}
+#trSignature body.tr-signature.tr-signature:not(.tr-baz-profile) .hero #now{font-size:clamp(24px,7vw,32px)!important;letter-spacing:-.8px!important;line-height:1.2!important;font-weight:750!important;margin:10px auto 2px!important;max-width:100%!important}
+#trSignature body.tr-signature.tr-signature .hero #meta{margin:3px auto 5px!important;font-size:13px!important;color:var(--sig-muted)!important}
+#trSignature body.tr-signature.tr-signature .hero #freq{font-size:11px!important;color:var(--sig-light)!important;letter-spacing:.55px!important}
+#trSignature body.tr-signature.tr-signature .controls{margin:12px 0!important;gap:clamp(17px,7vw,38px)!important}
+#trSignature body.tr-signature.tr-signature .controls #play{background:#f7f9ff!important;box-shadow:0 4px 22px #0004!important;border:none!important}
+#trSignature body.tr-signature.tr-signature .controls :is(#prev,#next){background:transparent!important;border:0!important;box-shadow:none!important}
+#trSignature body.tr-signature.tr-signature .controls :is(#prev,#next) .tr-detail-icon{width:26px!important;height:26px!important}
+#trSignature body.tr-signature.tr-signature .vol{margin:0 6px 12px!important}
+#trSignature body.tr-signature.tr-signature .actions .action{background:#ffffff06!important;border:1px solid #ffffff14!important;border-radius:15px!important}
+#trSignature body.tr-signature.tr-signature .tr-step-title{font-size:11px!important;letter-spacing:0!important}
+#trSignature body.tr-signature.tr-signature .actions .action>span{font-size:9.5px!important;letter-spacing:0!important;overflow-wrap:anywhere}
+#trSignature body.tr-signature.tr-signature :is(.tr-product-title,.sig-section-title){font-size:18px!important;margin:18px 2px 10px!important;letter-spacing:-.5px!important}
+#trSignature body.tr-signature.tr-signature .sig-section-title:after{display:none}
+#trSignature body.tr-signature.tr-signature .tr-product-quick{gap:6px!important}
+#trSignature body.tr-signature.tr-signature .tr-product-quick button{background:color-mix(in srgb,var(--sig-secondary) 7%,#151b28)!important;border-radius:16px!important;border-color:#ffffff10!important}
+#trSignature body.tr-signature.tr-signature .tr-product-quick .sig-copy strong{font-size:clamp(10px,2.8vw,12px)!important;letter-spacing:-.2px!important}
+#trSignature body.tr-signature.tr-signature .bottom{width:min(560px,100%)!important;bottom:0!important;border-radius:19px 19px 0 0!important;background:#101521!important;border:0!important;border-top:1px solid #ffffff18!important;padding:5px 6px calc(4px + env(safe-area-inset-bottom))!important;box-shadow:0 -8px 24px #0003!important}
+#trSignature body.tr-signature.tr-signature .bottom button{font-size:clamp(9px,2.5vw,11px)!important;letter-spacing:0!important;font-weight:620!important;border-radius:13px!important}
+#trSignature body.tr-signature.tr-signature .bottom button.active{background:color-mix(in srgb,var(--sig-accent) 15%,#101521)!important}
+@media(prefers-reduced-motion:reduce){#trSignature body.tr-signature.tr-signature button{transition:none!important}}
