@@ -1,0 +1,31 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MGtürk Radyo 2.9.4 • Kullanıcı testi</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;padding:24px 16px 60px;max-width:660px;background:#0b111b;color:#f3f6fb;font:16px/1.45 system-ui}h1{font-size:26px;margin:6px 0}p,small{color:#bdcbdc}b,output{color:#86e7d7}progress{width:100%;accent-color:#56dbbf}article{border-radius:18px;padding:18px;background:#151f2e;margin:16px 0;border:1px solid #2a3a50}h2{font-size:19px;margin:0 0 8px}button,textarea,select{border:1px solid #41526b;border-radius:11px;background:#1f3046;color:inherit;min-height:48px;padding:10px;font:inherit}textarea,select{width:100%;margin:8px 0 0}button{cursor:pointer}button:first-child,#download{background:#8eecda;color:#092425;font-weight:650}div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}output{margin-left:auto;font-variant-numeric:tabular-nums}footer{position:sticky;bottom:0;background:#0b111bf5;padding:12px 0}#summary{display:block;text-align:left;margin:0 0 6px}textarea{resize:vertical}label{display:block;margin-top:10px}article[data-result="Başarısız"]{border-color:#ff837e}article[data-result="Geçti"]{border-color:#62cdb9}</style>
+<b>MGtürk Radyo · 2.9.4</b><h1>Telefonda kullanım testi</h1><p>2.9.3’ü kapat. Yalnızca 2.9.4’ü çalıştır. Her senaryoda önce hazırlığı yap. Süreyi başlatıp radyoya geç, görevi tamamlayınca buraya dön ve süreyi durdur. Süreye ekran geçişleri dahildir.</p><small>Sonucu sen işaretlersin. Form radyoyu izlemez. Tarayıcı izin verirse kayıtlar bu cihazda saklanır. Bitirince sonuçları indir.</small><main></main><footer><output id="summary" aria-live="polite"></output><progress max="10" value="0"></progress><div><button id="download">Sonuçları indir</button><button id="reset">Sıfırla</button></div></footer>
+<script>
+const tasks=[
+['İlk kullanım','Uygulamayı ilk kez aç.','Yardım almadan bir radyo bul, yayını başlat ve duraklat.','Seçtiğin istasyon duyulur. Duraklatınca ses kesilir.'],
+['Menüden kapatma','Yayın açıkken favorileri veya ekolayzırı aç.','Menüden geri çıkmadan radyoyu kapat.','Tek dokunuşla uygulama kapanır ve ses kesilir.'],
+['Klavye açıkken','Yayın sırasında arama alanına yaz.','Klavye açıkken Kapat düğmesine ulaş.','Klavye düğmeyi örtmez. Ses kesilir.'],
+['Arka planda dinleme','Yayın açıkken ana oynatıcıya dön.','Geri tuşuyla arka planda dinlemeyi seç. Sonra bildirimden yayını durdur.','İlk adımda yayın sürer. Bildirim komutuyla ses kesilir.'],
+['Kilit ekranı','Medya bildirimlerine izin ver ve yayın çalarken telefonu kilitle.','Medya kartını genişletip yayını durdurmayı dene.','Ses kesilir. Düğme görünmüyorsa sonucu Erişilemedi olarak işaretle.'],
+['Son uygulamalar','Bir istasyon çalarken son uygulamaları aç.','Radyo kartını yukarı kaydır.','Ses durur ve oynatma bildirimi kalkar.'],
+['Bağlantı geri gelince','Çalan yayında Wi-Fi ve mobil veriyi geçici olarak kapat.','Bağlanırken radyoyu kapat. İnterneti tekrar aç ve 30 saniye bekle.','Radyo kendiliğinden başlamaz.'],
+['Hızlı istasyon değişimi','Bir istasyon dinle.','Üç kez hızlıca ileri git ve hemen kapat. 15 saniye bekle.','Gecikmiş yayın duyulmaz.'],
+['Büyük yazı','Telefonun yazı boyutunu büyüt.','Arama, favoriler ve alt çubuğu kullan. Ardından eski yazı boyutunu geri yükle.','Düğmeler üst üste binmez. Kapat okunur ve dokunulabilir.'],
+['Yeniden açılış','Bir istasyonu favorilere ekle, temayı değiştir ve 5 dakikalık uyku zamanlayıcısı kur.','Kapat ile çık, tekrar aç ve ayarları kontrol et.','Favori ve tema korunur. Uyku sayacı kapanır. Yayın izinsiz başlamaz.']
+];
+const key='mg294test1', get=()=>document.querySelectorAll('article');let rows;
+try{rows=JSON.parse(localStorage.getItem(key))}catch{}
+if(!Array.isArray(rows)||rows.length!==tasks.length)rows=tasks.map(()=>({result:'Bekliyor',note:'',start:0,ms:0}));
+function save(){try{localStorage.setItem(key,JSON.stringify(rows))}catch{}let n=rows.filter(x=>x.result!=='Bekliyor').length;document.querySelector('progress').value=n;document.querySelector('#summary').textContent=n+'/10 tamamlandı · '+rows.filter(x=>x.result==='Geçti').length+' geçti · '+rows.filter(x=>['Başarısız','Erişilemedi'].includes(x.result)).length+' sorun'}
+function tick(){get().forEach((a,i)=>{let r=rows[i];a.querySelector('output').textContent=((r.start?Date.now()-r.start:r.ms)/1000).toFixed(1)+' sn'})}
+tasks.forEach(([name,prep,task,expected],i)=>{
+let a=document.createElement('article'),r=rows[i];a.innerHTML='<h2>'+(i+1)+'. '+name+'</h2><small>'+prep+'</small><p style="color:white">'+task+'</p><p><b>Beklenen</b> · '+expected+'</p><div><button></button><output></output></div><label>Sonuç<select><option>Bekliyor</option><option>Geçti</option><option>Başarısız</option><option>Erişilemedi</option></select></label><label>Gözlem<textarea rows="2" placeholder="Nerede zorlandın?"></textarea></label>';
+document.querySelector('main').append(a);let b=a.querySelector('button'),s=a.querySelector('select'),t=a.querySelector('textarea');a.dataset.result=s.value=r.result;t.value=r.note;
+function label(){b.textContent=r.start?'Durdur':r.ms?'Tekrar ölç':'Süreyi başlat'}label();
+b.onclick=()=>{if(r.start){r.ms=Date.now()-r.start;r.start=0}else{r.start=Date.now();r.ms=0}label();save();tick()};
+s.onchange=()=>{if(r.start)b.click();a.dataset.result=r.result=s.value;save()};t.oninput=()=>{r.note=t.value;save()}});
+save();tick();setInterval(tick,250);
+document.querySelector('#reset').onclick=()=>{if(confirm('Tüm test kayıtları silinsin mi?')){try{localStorage.removeItem(key)}catch{}location.reload()}};
+document.querySelector('#download').onclick=()=>{let file=new Blob(['MGtürk Radyo 2.9.4 • '+new Date().toLocaleString('tr-TR')+'\n'+rows.map((r,i)=>[tasks[i][0],r.result,r.start?'Ölçüm sürüyor':r.ms?r.ms/1000+' sn':'Ölçülmedi',r.note].join(' | ')).join('\n')],{type:'text/plain;charset=utf-8'});let a=document.createElement('a');a.download='MGturk-294-test.txt';a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+</script></html>
