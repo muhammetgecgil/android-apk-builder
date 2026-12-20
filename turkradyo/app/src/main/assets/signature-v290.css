@@ -353,3 +353,13 @@
 #trSignature #mgLibrary label{display:flex;min-height:46px;align-items:center;gap:10px}
 #trSignature #mgLibrary input[type=checkbox]{width:22px;height:22px;accent-color:var(--sig-accent)}
 #trSignature #mgLibrary p{margin:6px 0;color:#dfe4ee}
+
+/* Morpho first paint, then the shared theme engine takes over. */
+#trSignature[data-nature-theme="morpho-blue"]{--bg:#061020;--bg2:#081c37;--card:#0c1930;--card2:#2f607a;--line:#114b7a;--red:#23a9ff;--red2:#7de8ff;--natureC:#d9fbff}
+#trSignature body.tr-signature.profile2-active #p2UnifiedPremiumGrid263{gap:6px!important}
+#trSignature body.tr-signature.profile2-active #p2UnifiedPremiumGrid263>:is(#v12Similar,#v12Genres,#v12Smart,#p2DNA,#p2Tracks,#p2Alarm,#p2Sleep,#p2Genres){min-height:60px!important;height:auto!important;padding:7px 9px!important;gap:8px!important;border-radius:14px!important}
+#trSignature body.tr-signature.profile2-active #p2UnifiedPremiumGrid263>:is(#v12Similar,#v12Genres,#v12Smart,#p2DNA,#p2Tracks,#p2Alarm,#p2Sleep,#p2Genres) .p263Icon{position:relative!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important;flex:0 0 30px!important;padding:0!important;margin:0!important;box-shadow:inset 0 1px 0 #fff2,0 2px 6px #0003!important}
+#trSignature body.tr-signature.profile2-active #p2UnifiedPremiumGrid263>:is(#v12Similar,#v12Genres,#v12Smart,#p2DNA,#p2Tracks,#p2Alarm,#p2Sleep,#p2Genres) .p263Icon svg{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;max-width:26px!important;max-height:26px!important;margin:0!important}
+#trSignature body.tr-signature.profile2-active #p2UnifiedPremiumGrid263>:is(#v12Similar,#v12Genres,#v12Smart,#p2DNA,#p2Tracks,#p2Alarm,#p2Sleep,#p2Genres) .p263Label{letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.23!important}
+#trSignature body.tr-signature.profile2-active #p2UnifiedPremiumGrid263>#v12Smart:is(.tr275SlowOn,.tr274SlowOn)::after{padding:1px 4px!important;top:2px!important}
+@media(max-width:359px){#trSignature body.tr-signature.profile2-active #p2UnifiedPremiumGrid263>:is(#v12Similar,#v12Genres,#v12Smart,#p2DNA,#p2Tracks,#p2Alarm,#p2Sleep,#p2Genres){padding:6px!important;gap:6px!important}}

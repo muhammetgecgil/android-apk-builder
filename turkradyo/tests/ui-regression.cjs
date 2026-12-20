@@ -199,10 +199,12 @@ test('Theme palettes color page, player, cards and dialogs, including Baz theme 
 
 test('Studio shortcuts fit compact rows without artwork overlap at narrow phone widths',{timeout:30000},async()=>{
  const page=await fullApp();try{
-  for(const width of [360,412]){
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.natureTheme),'morpho-blue');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--red').trim()),'#23a9ff');
+  for(const width of [320,360,384,412,480]){
    await page.setViewportSize({width,height:844});
-   const cards=await page.locator('#p2UnifiedPremiumGrid263>button').evaluateAll(a=>a.map(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('.p263Icon').getBoundingClientRect(),t=e.querySelector('.p263Label').getBoundingClientRect();return{height:r.height,overlap:i.left<t.right&&i.right>t.left&&i.top<t.bottom&&i.bottom>t.top,contained:t.right<=r.right&&t.bottom<=r.bottom&&i.left>=r.left}}));
-   assert.equal(cards.length,8);assert.ok(cards.every(c=>c.height>=44&&c.height<=96&&!c.overlap&&c.contained),JSON.stringify(cards));
+   const cards=await page.locator('#p2UnifiedPremiumGrid263>button').evaluateAll(a=>a.map(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('.p263Icon').getBoundingClientRect(),t=e.querySelector('.p263Label').getBoundingClientRect();return{icon:i.width,height:r.height,overlap:i.left<t.right&&i.right>t.left&&i.top<t.bottom&&i.bottom>t.top,contained:t.right<=r.right&&t.bottom<=r.bottom&&i.left>=r.left}}));
+   assert.equal(cards.length,8);assert.ok(cards.every(c=>c.icon<=31&&c.icon>=29&&c.height>=48&&c.height<=64&&!c.overlap&&c.contained),JSON.stringify(cards));
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   }
  }finally{await page.close()}
