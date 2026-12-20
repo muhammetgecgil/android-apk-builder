@@ -33,7 +33,15 @@ public class MainActivity extends Activity {
         view.destroy();
     }
 
-    @Override public void onCreate(Bundle b){super.onCreate(b);ProductGuard.install(this,"MainActivity");ProductGuard.recordLaunch(this,"MainActivity");buildWebView();
+    @Override public void onCreate(Bundle b){super.onCreate(b);ProductGuard.install(this,"MainActivity");ProductGuard.recordLaunch(this,"MainActivity");
+        setContentView(R.layout.radio_shell);
+        findViewById(R.id.dockClose).setOnClickListener(v->closeRadio());
+        findViewById(R.id.dockPlay).setOnClickListener(v->{
+            if(closing)return;
+            if(activeAudio)startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_PAUSE));
+            else if(webView!=null)webView.evaluateJavascript("document.getElementById('play')?.click()",null);
+        });
+        buildWebView();
         if(Build.VERSION.SDK_INT>=33){backCallback=this::handleBack;getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,backCallback);}
         handleSearchIntent(getIntent());
     }
@@ -44,10 +52,58 @@ public class MainActivity extends Activity {
             startFg(new Intent(this,RadioService.class).setAction(RadioService.ACTION_SEARCH).putExtra("query",intent.getStringExtra(android.app.SearchManager.QUERY)));
     }
 
+    private boolean closing,activeAudio;
+    private final SharedPreferences.OnSharedPreferenceChangeListener dockListener=(prefs,key)->{
+        if("telemetry".equals(key)&&!activityDestroyed)renderDock();
+    };
+    private void showContent(android.view.View view){
+        ViewGroup group=findViewById(R.id.radioContent);
+        group.removeAllViews();
+        group.addView(view,ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT);
+    }
+    @Override protected void onStart(){
+        super.onStart();
+        getSharedPreferences("radio",MODE_PRIVATE).registerOnSharedPreferenceChangeListener(dockListener);
+        renderDock();
+    }
+    @Override protected void onStop(){
+        getSharedPreferences("radio",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(dockListener);
+        super.onStop();
+    }
+    private void renderDock(){
+        SharedPreferences p=getSharedPreferences("radio",MODE_PRIVATE);
+        org.json.JSONObject t;
+        try{t=new org.json.JSONObject(p.getString("telemetry","{}"));}catch(Exception ignored){t=new org.json.JSONObject();}
+        boolean running=RadioService.isRunning&&t.optBoolean("serviceActive");
+        activeAudio=running&&!t.optBoolean("manualPause")&&(t.optBoolean("isPlaying")||t.optBoolean("buffering")||t.optBoolean("playWhenReady"));
+        android.widget.TextView title=findViewById(R.id.dockStation),state=findViewById(R.id.dockStatus);
+        title.setText(p.getString("name","MGtürk Radyo"));
+        state.setText(activeAudio?(t.optBoolean("isPlaying")?R.string.dock_live:R.string.dock_wait):
+            (running&&t.optBoolean("manualPause")?R.string.dock_paused:R.string.dock_off));
+        android.widget.ImageButton play=findViewById(R.id.dockPlay);
+        play.setImageResource(activeAudio?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play);
+        play.setContentDescription(getString(activeAudio?R.string.dock_pause:R.string.dock_play));
+    }
+    private void closeRadio(){
+        if(closing)return;
+        closing=true;
+        PlaybackGuardian.manualPause(this);
+        RadioSchedule.cancelSleep(this,false);
+        startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_STOP));
+        finishAndRemoveTask();
+    }
+    private void leavePlayer(){
+        if(!RadioService.isRunning){finish();return;}
+        new AlertDialog.Builder(this).setTitle(R.string.dock_question)
+            .setPositiveButton(R.string.dock_close,(dialog,which)->closeRadio())
+            .setNegativeButton(R.string.dock_keep,(dialog,which)->moveTaskToBack(true))
+            .setNeutralButton(R.string.dock_return,null).show();
+    }
+
     private void buildWebView(){
         if(activityDestroyed||isFinishing())return;
         rendererRecoveryPending=false;
-        webView=new WebView(this);webView.setBackgroundColor(android.graphics.Color.rgb(9,11,16));setContentView(webView);
+        webView=new WebView(this);webView.setBackgroundColor(android.graphics.Color.rgb(9,11,16));showContent(webView);
         if(Build.VERSION.SDK_INT>=26)webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
         if(Build.VERSION.SDK_INT>=29){
             webView.setWebViewRenderProcessClient(new WebViewRenderProcessClient(){
@@ -69,7 +125,7 @@ public class MainActivity extends Activity {
     public final class Bridge {
         @JavascriptInterface public void command(String command){
             if(command==null||!command.startsWith("radioapp://"))return;
-            runOnUiThread(()->{if(!activityDestroyed)try{nativeCall(Uri.parse(command));}catch(Exception e){android.widget.Toast.makeText(MainActivity.this,"İşlem uygulanamadı",android.widget.Toast.LENGTH_SHORT).show();}});
+            runOnUiThread(()->{if(!activityDestroyed&&!closing)try{nativeCall(Uri.parse(command));}catch(Exception e){android.widget.Toast.makeText(MainActivity.this,"İşlem uygulanamadı",android.widget.Toast.LENGTH_SHORT).show();}});
         }
         @JavascriptInterface public String getRecentTracks(){
             try{
@@ -150,13 +206,13 @@ public class MainActivity extends Activity {
                 android.widget.Button retry=new android.widget.Button(MainActivity.this);
                 retry.setText("Radyo ekranını yeniden aç");
                 retry.setOnClickListener(v->{recoveryCount=0;buildWebView();});
-                setContentView(retry);
+                showContent(retry);
             }
             return true;
         }
     }
 
-    private void nativeCall(Uri u){String h=u.getHost()==null?"":u.getHost();Intent i;switch(h){case"play":String url=u.getQueryParameter("url"),n=u.getQueryParameter("name");if(url==null)return;i=new Intent(this,RadioService.class).setAction(RadioService.ACTION_PLAY).putExtra("url",url).putExtra("name",n);startFg(i);break;case"pause":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_PAUSE));break;case"resume":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_RESUME));break;case"stop":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_STOP));break;case"vol":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_VOLUME).putExtra("volume",f(u.getQueryParameter("v"),1)));break;case"gain":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_GAIN).putExtra("gain",q(u.getQueryParameter("mb"),0)));break;case"eq":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_EQ).putExtra("band",q(u.getQueryParameter("band"),0)).putExtra("level",q(u.getQueryParameter("level"),0)));break;case"normalize":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_NORMALIZE).putExtra("on","1".equals(u.getQueryParameter("on"))));break;case"smooth":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_SMOOTH).putExtra("on","1".equals(u.getQueryParameter("on"))));break;case"shazam":try{Intent z=getPackageManager().getLaunchIntentForPackage("com.shazam.android");startActivity(z!=null?z:new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.shazam.com/")));}catch(Exception ignored){}break;case"alarmsettings":if(Build.VERSION.SDK_INT>=31)try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}break;case"alarm":alarm(u,false);break;case"sleep":alarm(u,true);break;case"alarmclear":case"sleepclear":cancel(u);break;}}
+    private void nativeCall(Uri u){if(closing)return;String h=u.getHost()==null?"":u.getHost();Intent i;switch(h){case"play":String url=u.getQueryParameter("url"),n=u.getQueryParameter("name");if(url==null)return;i=new Intent(this,RadioService.class).setAction(RadioService.ACTION_PLAY).putExtra("url",url).putExtra("name",n);startFg(i);break;case"pause":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_PAUSE));break;case"resume":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_RESUME));break;case"stop":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_STOP));break;case"vol":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_VOLUME).putExtra("volume",f(u.getQueryParameter("v"),1)));break;case"gain":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_GAIN).putExtra("gain",q(u.getQueryParameter("mb"),0)));break;case"eq":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_EQ).putExtra("band",q(u.getQueryParameter("band"),0)).putExtra("level",q(u.getQueryParameter("level"),0)));break;case"normalize":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_NORMALIZE).putExtra("on","1".equals(u.getQueryParameter("on"))));break;case"smooth":startService(new Intent(this,RadioService.class).setAction(RadioService.ACTION_SMOOTH).putExtra("on","1".equals(u.getQueryParameter("on"))));break;case"shazam":try{Intent z=getPackageManager().getLaunchIntentForPackage("com.shazam.android");startActivity(z!=null?z:new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.shazam.com/")));}catch(Exception ignored){}break;case"alarmsettings":if(Build.VERSION.SDK_INT>=31)try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}break;case"alarm":alarm(u,false);break;case"sleep":alarm(u,true);break;case"alarmclear":case"sleepclear":cancel(u);break;}}
     private void alarm(Uri u,boolean sleep){
         long when=l(u.getQueryParameter("when"),0);if(when<=System.currentTimeMillis())return;
         if(sleep)RadioSchedule.setSleep(this,when,"1".equals(u.getQueryParameter("fade")));
@@ -173,10 +229,10 @@ public class MainActivity extends Activity {
     }
     private void handleBack(){
         WebView view=webView;
-        if(view==null){finish();return;}
+        if(view==null){leavePlayer();return;}
         view.evaluateJavascript("(function(){if(typeof window.trCloseTopOverlay==='function'&&window.trCloseTopOverlay())return true;var s=document.getElementById('sheet');if(s&&s.classList.contains('show')){s.classList.remove('show');return true}return false})()",closed->{
             if(activityDestroyed||view!=webView||"true".equals(closed))return;
-            if(view.canGoBack())view.goBack();else finish();
+            if(view.canGoBack())view.goBack();else leavePlayer();
         });
     }
     // Android 13+ uses the dispatcher registered above; this is the API 26-32 fallback.

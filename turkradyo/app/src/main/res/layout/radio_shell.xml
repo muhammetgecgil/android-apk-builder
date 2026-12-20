@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent"
+ android:orientation="vertical" android:fitsSystemWindows="true" android:background="#10151E">
+ <FrameLayout android:id="@+id/radioContent" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+ <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#344356"/>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="6dp" android:baselineAligned="false">
+  <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:paddingStart="8dp" android:paddingEnd="4dp" android:orientation="vertical">
+   <TextView android:id="@+id/dockStation" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textSize="15sp" android:textColor="#F6FAFF" android:maxLines="1" android:ellipsize="end"/>
+   <TextView android:id="@+id/dockStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#80EDE2" android:maxLines="1" android:ellipsize="end"/>
+  </LinearLayout>
+  <ImageButton android:id="@+id/dockPlay" android:layout_width="52dp" android:layout_height="52dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:src="@android:drawable/ic_media_play" android:tint="#91F3E8" android:contentDescription="@string/dock_play"/>
+  <Button android:id="@+id/dockClose" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="52dp" android:minWidth="80dp" android:layout_marginStart="6dp" android:textAllCaps="false" android:backgroundTint="#572631" android:textColor="#FFE8EC" android:text="@string/dock_close" android:contentDescription="@string/dock_exit"/>
+ </LinearLayout>
+</LinearLayout>

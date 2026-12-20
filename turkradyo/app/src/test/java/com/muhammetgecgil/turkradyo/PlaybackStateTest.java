@@ -146,4 +146,35 @@ public class PlaybackStateTest {
         PlaybackGuardian.interrupted(app,"network");
         assertFalse(PlaybackGuardian.mayAutoResume(app));
     }
+
+    @Test public void removeTaskStopsStreamAndClearsOnlySleep(){
+        ServiceController<RadioService> c=Robolectric.buildService(RadioService.class).create();
+        RadioService s=c.get();
+        try{
+            Handler h=ReflectionHelpers.getField(s,"handler");
+            shadowOf(h.getLooper()).idle();
+            s.getSharedPreferences("radio",0).edit().putLong("sleepDeadline",System.currentTimeMillis()+600000).putString("name","TRT FM").commit();
+            ReflectionHelpers.setField(s,"userPaused",false);
+            s.onTaskRemoved(new Intent());
+            shadowOf(h.getLooper()).idle();
+            assertTrue((Boolean)ReflectionHelpers.getField(s,"userPaused"));
+            assertFalse(s.getSharedPreferences("radio",0).contains("sleepDeadline"));
+            assertEquals("TRT FM",s.getSharedPreferences("radio",0).getString("name",""));
+            assertFalse(PlaybackGuardian.mayAutoResume(s));
+        }finally{c.destroy();}
+    }
+
+    @Test public void dockFitsSmallPhoneAndKeepsExitOutsideWebContent(){
+        android.view.ContextThemeWrapper ctx=new android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(),R.style.AppTheme);
+        android.view.View root=android.view.LayoutInflater.from(ctx).inflate(R.layout.radio_shell,null);
+        float d=ctx.getResources().getDisplayMetrics().density;
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec((int)(320*d),android.view.View.MeasureSpec.EXACTLY),
+          android.view.View.MeasureSpec.makeMeasureSpec((int)(568*d),android.view.View.MeasureSpec.EXACTLY));
+        root.layout(0,0,root.getMeasuredWidth(),root.getMeasuredHeight());
+        android.view.View close=root.findViewById(R.id.dockClose),play=root.findViewById(R.id.dockPlay);
+        assertTrue(close.getWidth()>=48*d && close.getHeight()>=48*d);
+        assertTrue(play.getRight()<=close.getLeft() && close.getRight()<=root.getWidth());
+        assertTrue(root.findViewById(R.id.radioContent).getHeight()>400*d);
+        assertNotNull(close.getContentDescription());
+    }
 }

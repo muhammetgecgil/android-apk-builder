@@ -2,4 +2,16 @@
     <string name="app_name">Muhammet Türk Radyo</string>
     <string name="notif_channel_name">Radyo oynatma</string>
     <string name="notif_channel_desc">Canlı internet radyosu arka plan oynatma denetimleri</string>
+    <string name="dock_play">Oynat</string>
+    <string name="dock_pause">Duraklat</string>
+    <string name="dock_close">Kapat</string>
+    <string name="dock_exit">Yayını durdur ve uygulamayı kapat</string>
+    <string name="dock_live">Canlı yayın</string>
+    <string name="dock_wait">Bağlanıyor…</string>
+    <string name="dock_off">Yayın kapalı</string>
+    <string name="dock_paused">Duraklatıldı</string>
+    <string name="dock_question">Yayın devam etsin mi?</string>
+    <string name="dock_keep">Arka planda dinle</string>
+    <string name="dock_return">Geri dön</string>
+    <string name="dock_stop">Yayını durdur</string>
 </resources>
