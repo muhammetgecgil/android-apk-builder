@@ -327,3 +327,29 @@
 #trSignature body.tr-signature.tr-signature .bottom button{font-size:clamp(9px,2.5vw,11px)!important;letter-spacing:0!important;font-weight:620!important;border-radius:13px!important}
 #trSignature body.tr-signature.tr-signature .bottom button.active{background:color-mix(in srgb,var(--sig-accent) 15%,#101521)!important}
 @media(prefers-reduced-motion:reduce){#trSignature body.tr-signature.tr-signature button{transition:none!important}}
+
+#trSignature #mgShelf{display:grid!important;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;min-width:0}
+#trSignature #mgLibrary{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,480px);max-height:88vh;max-height:88dvh;background:var(--sig-panel,#121720);color:#f9faff;border:1px solid #ffffff28;border-radius:24px;overflow:auto;overscroll-behavior:contain;text-align:left;font:15px/1.4 system-ui}
+#trSignature #mgLibrary::backdrop{background:#03050bd9}
+#trSignature :is(#mgShelf,#mgLibrary) button{box-sizing:border-box!important;display:block!important;min-height:46px!important;min-width:0;line-height:1.3!important;font-size:13px!important;font-weight:620!important;padding:8px 10px!important;background:#ffffff0c!important;border:1px solid #ffffff1c!important;color:#f8f8ff!important;border-radius:13px!important;overflow-wrap:anywhere;cursor:pointer}
+#trSignature #mgShelf .mgStrip{display:flex;grid-column:1/-1;gap:6px;overflow-x:auto;scrollbar-width:thin}
+#trSignature #mgShelf .mgPreset{flex:none;max-width:74%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sig-light)!important}
+#trSignature #mgLibrary .mgTop{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:2;background:var(--sig-panel);padding:12px 14px;border-bottom:1px solid #ffffff17}
+#trSignature #mgLibrary h2{font-size:19px;line-height:1.25;margin:0}
+#trSignature #mgLibrary .mgBody{padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#trSignature #mgLibrary .mgTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#trSignature #mgLibrary :is(button[aria-pressed=true],button.mgNow){background:var(--sig-tint)!important;border-color:var(--sig-light)!important;color:var(--sig-light)!important}
+#trSignature #mgLibrary .mgRow,#trSignature #mgLibrary .mgEditor{display:flex;gap:6px;margin:4px 0}
+#trSignature #mgLibrary .mgRow .mgPlay{text-align:left;flex:1}
+#trSignature #mgLibrary .mgRow button:not(.mgPlay){min-width:46px;flex:none;color:var(--sig-light)!important}
+#trSignature #mgLibrary .mgRow :is(.mgMove,.mgRemove){font-size:19px!important}
+#trSignature #mgLibrary button:disabled{opacity:.38}
+#trSignature #mgLibrary input:not([type=checkbox]){background:#0003;border:1px solid #ffffff42;border-radius:12px;color:white;min-width:0;width:100%;padding:12px;font:16px system-ui}
+#trSignature #mgLibrary input::placeholder{color:#c7c8d8}
+#trSignature #mgLibrary .mgEditor button{flex:none}
+#trSignature #mgLibrary #mgMessage{display:flex;gap:6px;align-items:center;justify-content:space-between;color:var(--sig-light);overflow-wrap:anywhere;position:sticky;top:72px;z-index:1;background:var(--sig-panel)}
+#trSignature #mgLibrary #mgMessage:empty{display:none}
+#trSignature #mgLibrary .mgUndo{flex:none}
+#trSignature #mgLibrary label{display:flex;min-height:46px;align-items:center;gap:10px}
+#trSignature #mgLibrary input[type=checkbox]{width:22px;height:22px;accent-color:var(--sig-accent)}
+#trSignature #mgLibrary p{margin:6px 0;color:#dfe4ee}

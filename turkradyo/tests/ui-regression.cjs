@@ -513,3 +513,45 @@ test('Istanbul artwork and dock navigation adapt to phone widths', {timeout:3000
   }
  }finally{await page.close()}
 });
+
+test('Personal presets persist, reorder, undo removal and play the intended station', {timeout:55000},async()=>{
+ let page=await fullApp();try{
+  page.setDefaultTimeout(5000);
+  await page.locator('#mgShelf .mgOpen').click();
+  await page.locator('#mgLibrary .mgEditor input').fill('Sabah');
+  await page.locator('#mgLibrary .mgEditor button').click();
+  await page.locator('#mgQuery').fill('turk');
+  assert.equal(await page.locator('#mgMatches .mgRow').count(),1);
+  await page.locator('#mgMatches .mgAdd').first().click();
+  await page.locator('#mgMatches .mgAdd').first().click();
+  assert.equal(await page.locator('#mgRows .mgRow').count(),1);
+  await page.locator('#mgQuery').fill('trt');
+  await page.locator('#mgMatches .mgAdd').first().click();
+  await page.locator('#mgRows .mgMove').last().click();
+  await page.locator('#mgRows .mgRemove').first().click();
+  await page.locator('#mgMessage .mgUndo').click();
+  await page.locator('#mgLibrary .mgTabs button').nth(1).click();
+  assert.equal(await page.locator('#mgRows .mgRow').count(),0);
+  await page.locator('#mgLibrary .mgTabs button').first().click();
+  await page.locator('#mgLibrary .mgDone').click();
+  page=await reopenApp(page);page.setDefaultTimeout(5000);
+  assert.equal(await page.locator('#mgShelf .mgPreset').count(),2);
+  assert.match(await page.locator('#mgShelf .mgPreset').first().textContent(),/TRT FM/);
+  assert.equal(await page.locator('#mgShelf .mgStrip').getAttribute('aria-label'),'Sabah');
+  await page.locator('#mgShelf .mgPreset').first().click();
+  assert.ok(await page.evaluate(()=>sentCommands.some(u=>u.startsWith('radioapp://play?')&&decodeURIComponent(u).includes('TRT FM'))));
+ }finally{await page.close()}
+});
+test('Quick sleep hands off fade, cancellation, back and failure to the native timer',{timeout:25000},async()=>{
+ const page=await fullApp();try{
+  page.setDefaultTimeout(4000);
+  await page.evaluate(()=>{RadioNative.getSleepTimer=()=>'{}';RadioNative.setSleepTimer=(m,f)=>{window.args296=[m,f];return JSON.stringify({when:Date.now()+m*60000,fade:f})};RadioNative.clearSleepTimer=()=>'{"when":0}'});
+  await page.locator('.mgSleep').click();await page.locator('#mgLibrary .mgTabs button').nth(1).click();
+  assert.deepEqual(await page.evaluate(()=>window.args296),[30,true]);
+  await page.locator('.mgCancel').click();assert.match(await page.locator('#mgDeadline').textContent(),/yok/);
+  await page.evaluate(()=>{RadioNative.setSleepTimer=()=>JSON.stringify({error:'Test hatası'})});
+  await page.locator('#mgLibrary .mgTabs button').first().click();assert.match(await page.locator('#mgMessage').textContent(),/Test hatası/);
+  assert.equal(await page.evaluate(()=>window.mgClose296()),true);
+  assert.equal(await page.locator('#mgLibrary').isVisible(),false);
+ }finally{await page.close()}
+});

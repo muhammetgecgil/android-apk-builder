@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setMediaPlaybackRequiresUserGesture(false);s.setLoadsImagesAutomatically(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setCacheMode(WebSettings.LOAD_DEFAULT);
         webView.addJavascriptInterface(new Bridge(),"RadioNative");webView.setWebViewClient(new C());
         if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIF);
-        webView.loadUrl(A+"index.html?v=293");
+        webView.loadUrl(A+"index.html?v=296");
     }
 
     public final class Bridge {
@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
     private void handleBack(){
         WebView view=webView;
         if(view==null){leavePlayer();return;}
-        view.evaluateJavascript("(function(){if(typeof window.trCloseTopOverlay==='function'&&window.trCloseTopOverlay())return true;var s=document.getElementById('sheet');if(s&&s.classList.contains('show')){s.classList.remove('show');return true}return false})()",closed->{
+        view.evaluateJavascript("(function(){if(window.mgClose296&&window.mgClose296())return true;if(typeof window.trCloseTopOverlay==='function'&&window.trCloseTopOverlay())return true;var s=document.getElementById('sheet');if(s&&s.classList.contains('show')){s.classList.remove('show');return true}return false})()",closed->{
             if(activityDestroyed||view!=webView||"true".equals(closed))return;
             if(view.canGoBack())view.goBack();else leavePlayer();
         });
